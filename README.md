@@ -10,7 +10,7 @@ Works on models that have no official Download button.
 
 UI: **English**, **Russian**, and **Simplified Chinese**. Light and dark themes.
 
-Repository: https://github.com/seryi882/sketchfab-downloader-extension
+Repository: https://github.com/jie65535/sketchfab-downloader-extension
 
 ---
 
@@ -31,9 +31,9 @@ Repository: https://github.com/seryi882/sketchfab-downloader-extension
 
 ## Install (developer mode)
 
-1. Download the **v1.0** source from [Releases](https://github.com/seryi882/sketchfab-downloader-extension/releases) or clone:
+1. Open the [project repository](https://github.com/jie65535/sketchfab-downloader-extension), click **Code → Download ZIP**, then extract it. Alternatively, clone the repository:
    ```bash
-   git clone https://github.com/seryi882/sketchfab-downloader-extension.git
+   git clone https://github.com/jie65535/sketchfab-downloader-extension.git
    cd sketchfab-downloader-extension
    ```
 2. Chrome → `chrome://extensions`

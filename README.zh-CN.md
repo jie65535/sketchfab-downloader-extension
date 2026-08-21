@@ -10,7 +10,7 @@
 
 界面支持**英文、俄文和简体中文**，并提供浅色与深色主题。
 
-项目地址：https://github.com/seryi882/sketchfab-downloader-extension
+项目地址：https://github.com/jie65535/sketchfab-downloader-extension
 
 ---
 
@@ -31,10 +31,10 @@
 
 ## 安装（开发者模式）
 
-1. 从 [Releases](https://github.com/seryi882/sketchfab-downloader-extension/releases) 下载 **v1.0** 源代码，或克隆仓库：
+1. 打开[项目仓库](https://github.com/jie65535/sketchfab-downloader-extension)，点击右上角的 **Code → Download ZIP**，下载后解压。也可以克隆仓库：
 
    ```bash
-   git clone https://github.com/seryi882/sketchfab-downloader-extension.git
+   git clone https://github.com/jie65535/sketchfab-downloader-extension.git
    cd sketchfab-downloader-extension
    ```
 

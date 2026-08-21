@@ -962,8 +962,8 @@
             <div id="sf-dl-settings-flash" hidden></div>
             <p id="sf-dl-save-hint" class="sf-set-hint"></p>
             <div class="sf-gh-box">
-              <a id="sf-dl-gh" href="https://github.com/seryi882/sketchfab-downloader-extension" target="_blank" rel="noreferrer">GitHub</a>
-              <span class="sf-gh-url">github.com/seryi882/sketchfab-downloader-extension</span>
+              <a id="sf-dl-gh" href="https://github.com/jie65535/sketchfab-downloader-extension" target="_blank" rel="noreferrer">GitHub</a>
+              <span class="sf-gh-url">github.com/jie65535/sketchfab-downloader-extension</span>
             </div>
           </section>
         </div>

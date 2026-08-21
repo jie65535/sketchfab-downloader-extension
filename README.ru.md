@@ -10,7 +10,7 @@
 
 Интерфейс: **русский**, **английский** и **упрощённый китайский**. Светлая и тёмная темы.
 
-Репозиторий: https://github.com/seryi882/sketchfab-downloader-extension
+Репозиторий: https://github.com/jie65535/sketchfab-downloader-extension
 
 ---
 
@@ -31,9 +31,9 @@
 
 ## Установка (режим разработчика)
 
-1. Скачайте исходники **v1.0** из [Releases](https://github.com/seryi882/sketchfab-downloader-extension/releases) или клонируйте:
+1. Откройте [репозиторий проекта](https://github.com/jie65535/sketchfab-downloader-extension), нажмите **Code → Download ZIP** и распакуйте архив. Или клонируйте репозиторий:
    ```bash
-   git clone https://github.com/seryi882/sketchfab-downloader-extension.git
+   git clone https://github.com/jie65535/sketchfab-downloader-extension.git
    cd sketchfab-downloader-extension
    ```
 2. Chrome → `chrome://extensions`

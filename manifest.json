@@ -4,6 +4,7 @@
   "name": "__MSG_appName__",
   "version": "1.0.0",
   "description": "__MSG_appDescription__",
+  "homepage_url": "https://github.com/jie65535/sketchfab-downloader-extension",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
