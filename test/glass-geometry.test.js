@@ -164,3 +164,22 @@ test("a shared albedo and opacity uid uses the albedo's embedded alpha", async (
   assert.equal(res.json.images.length, 1, "the texture must not be baked against itself");
   assert.equal(res.json.images[0].name, "colour.jpg");
 });
+
+test("mesh names keep geometry names and only fall back to material names", async () => {
+  for (const { geometryName, expected } of [
+    { geometryName: "SceneRack", expected: "SceneRack" },
+    { geometryName: null, expected: "M_MarketRack" },
+  ]) {
+    const { osgjs, bin } = glassScene(geometryName);
+    const geometry = osgjs["osg.Node"].Children[0]["osg.Geometry"];
+    if (!geometryName) delete geometry.Name;
+    geometry.StateSet = {
+      "osg.StateSet": {
+        AttributeList: [{ "osg.Material": { Name: "M_MarketRack" } }],
+      },
+    };
+    const res = await convertOsgjsToGlb(osgjs, bin, bin, []);
+    assert.equal(res.json.meshes[0].name, expected);
+    assert.equal(res.json.nodes.find((node) => node.mesh === 0).name, expected);
+  }
+});
