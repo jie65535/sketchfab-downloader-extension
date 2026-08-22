@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { convertOsgjsToGlb, shouldSkipUntexturedShell } from "../lib/osgjs2gltf.js";
 import { parseViewerMaterials } from "../lib/sf-api.js";
+import { encodePngRgba } from "../lib/descramble.js";
 
 /**
  * A solid, untextured panel whose name happens to contain "glass".
@@ -124,4 +125,42 @@ test("an alpha-blended mesh at opacity 0 really is invisible", () => {
   }).get("Veil");
   assert.equal(spec.transmission, false);
   assert.equal(spec.skipMesh, true);
+});
+
+test("a shared albedo and opacity uid uses the albedo's embedded alpha", async () => {
+  const uid = "a".repeat(32);
+  const viewerMaterials = parseViewerMaterials({
+    options: {
+      materials: {
+        m1: {
+          name: "Veil",
+          channels: {
+            AlbedoPBR: { enable: true, texture: { uid } },
+            Opacity: { enable: true, factor: 1, type: "alphaBlend", texture: { uid } },
+          },
+        },
+      },
+    },
+  });
+  const png = await encodePngRgba(Uint8Array.from([20, 40, 60, 80]), 1, 1);
+  const texture = {
+    name: "textures/colour.jpg",
+    uid,
+    imageUids: [uid],
+    data: png,
+    width: 1,
+    height: 1,
+  };
+  const { osgjs, bin } = glassScene("Veil");
+  const res = await convertOsgjsToGlb(
+    osgjs,
+    bin,
+    bin,
+    [texture],
+    viewerMaterials
+  );
+  const mat = res.json.materials[res.json.meshes[0].primitives[0].material];
+  assert.equal(mat.alphaMode, "BLEND");
+  assert.equal(res.json.images.length, 1, "the texture must not be baked against itself");
+  assert.equal(res.json.images[0].name, "colour.jpg");
 });

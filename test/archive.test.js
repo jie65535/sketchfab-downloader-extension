@@ -30,5 +30,6 @@ test("generated ORM maps are not reported as failed CDN decodes", () => {
   assert.equal(textureNeedsDecodeWarning({ fromOrmPack: true }), false);
   assert.equal(textureNeedsDecodeWarning({ fromDescramble: true }), false);
   assert.equal(textureNeedsDecodeWarning({ fromCapture: true }), false);
+  assert.equal(textureNeedsDecodeWarning({ hasAlphaVariant: true }), false);
   assert.equal(textureNeedsDecodeWarning({}), true);
 });

@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isDescramblable, pickBestImage } from "../lib/sf-api.js";
+import {
+  fetchTextures,
+  isDescramblable,
+  mergeAlphaVariant,
+  pickAlphaVariant,
+  pickBestImage,
+} from "../lib/sf-api.js";
+import { decodePngRgba, encodePngRgba } from "../lib/descramble.js";
 
 function im(w, h, extra = {}) {
   return { width: w, height: h, url: `${w}.jpg`, size: w * h, ...extra };
@@ -43,6 +50,31 @@ test("same resolution prefers PNG over JPEG", () => {
     im(2048, 2048, { url: "a.png", size: 800000 }),
   ]);
   assert.ok(best.url.endsWith(".png"));
+});
+
+test("RGB colour variant outranks same-size A/PNG opacity variant", () => {
+  const images = [
+    im(2048, 2048, { url: "colour.jpeg", options: { format: "RGB" } }),
+    im(2048, 2048, { url: "opacity.png", options: { format: "A" } }),
+  ];
+  const best = pickBestImage(images, 2048);
+  assert.equal(best.url, "colour.jpeg");
+  assert.equal(pickAlphaVariant(images, best, 2048).url, "opacity.png");
+});
+
+test("alpha variant is merged without replacing RGB", async () => {
+  const color = await encodePngRgba(
+    Uint8Array.from([10, 20, 30, 255, 40, 50, 60, 255]),
+    2,
+    1
+  );
+  const alpha = await encodePngRgba(
+    Uint8Array.from([0, 0, 0, 255, 255, 255, 255, 255]),
+    2,
+    1
+  );
+  const merged = await decodePngRgba(await mergeAlphaVariant(color, alpha));
+  assert.deepEqual(Array.from(merged.rgba), [10, 20, 30, 0, 40, 50, 60, 255]);
 });
 
 // --- texture protection: only power-of-two variants can be descrambled ---
@@ -117,4 +149,80 @@ test("isDescramblable accepts only power-of-two protected maps", () => {
   assert.equal(isDescramblable({ width: 1600, height: 201, pk: 5 }), false);
   // no key means it was never scrambled, so size does not matter
   assert.equal(isDescramblable({ width: 800, height: 100, pk: null }), true);
+});
+
+test("fetchTextures keeps RGB as colour and merges the A variant", async () => {
+  const width = 64;
+  const height = 64;
+  const colorRgba = new Uint8Array(width * height * 4);
+  const alphaRgba = new Uint8Array(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    const offset = i * 4;
+    colorRgba.set([12, 34, 56, 255], offset);
+    const alphaValue = i % 2 ? 255 : 0;
+    alphaRgba.set([alphaValue, alphaValue, alphaValue, 255], offset);
+  }
+  const color = await encodePngRgba(colorRgba, width, height);
+  const alpha = await encodePngRgba(alphaRgba, width, height);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const value = String(url);
+    if (value.includes("/textures")) {
+      return {
+        ok: true,
+        async json() {
+          return {
+            results: [
+              {
+                uid: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                name: "T_Test_BaseColor.jpg",
+                images: [
+                  {
+                    uid: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    url: "https://media.sketchfab.com/colour.png",
+                    width,
+                    height,
+                    size: color.length,
+                    options: { format: "RGB" },
+                  },
+                  {
+                    uid: "cccccccccccccccccccccccccccccccc",
+                    url: "https://media.sketchfab.com/alpha.png",
+                    width,
+                    height,
+                    size: alpha.length,
+                    options: { format: "A" },
+                  },
+                ],
+              },
+            ],
+          };
+        },
+      };
+    }
+    const bytes = value.endsWith("alpha.png") ? alpha : color;
+    return {
+      ok: true,
+      async arrayBuffer() {
+        return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      },
+    };
+  };
+  try {
+    const textures = await fetchTextures("d".repeat(32), null, {
+      maxEdge: 2048,
+      concurrency: 1,
+      decodeConcurrency: 1,
+    });
+    assert.equal(textures.length, 1);
+    assert.equal(textures[0].name, "textures/T_Test_BaseColor.jpg");
+    assert.equal(textures[0].hasAlphaVariant, true);
+    const decoded = await decodePngRgba(textures[0].data);
+    assert.deepEqual(
+      Array.from(decoded.rgba.subarray(0, 8)),
+      [12, 34, 56, 0, 12, 34, 56, 255]
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
