@@ -19,12 +19,12 @@ function emit(msg) {
  * does have chrome.downloads, perform the save. The URL is same-origin, so
  * only a short string crosses the message boundary.
  *
- * @param {Uint8Array} zip
+ * @param {Blob|Uint8Array} zip
  * @param {string} filename
  * @returns {Promise<number>} download id
  */
 async function saveViaServiceWorker(zip, filename) {
-  const blob = new Blob([zip], { type: "application/zip" });
+  const blob = zip instanceof Blob ? zip : new Blob([zip], { type: "application/zip" });
   const url = URL.createObjectURL(blob);
   let res;
   try {
@@ -77,13 +77,16 @@ async function runDownload(payload) {
     }
   );
   const zip =
-    result.zip instanceof Uint8Array
+    result.zip instanceof Blob
       ? result.zip
-      : new Uint8Array(result.zip || []);
-  if (!zip.length) throw new Error("Pipeline returned empty ZIP");
+      : result.zip instanceof Uint8Array
+        ? result.zip
+        : new Uint8Array(result.zip || []);
+  const zipBytes = zip instanceof Blob ? zip.size : zip.length;
+  if (!zipBytes) throw new Error("Pipeline returned empty ZIP");
   emit({
     type: "progress",
-    text: `Saving ${result.zipName} (${zip.length} bytes)…`,
+    text: `Saving ${result.zipName} (${zipBytes} bytes)…`,
   });
   const downloadId = await saveViaServiceWorker(zip, result.zipName);
   return {
@@ -92,7 +95,7 @@ async function runDownload(payload) {
     author: result.author,
     hasGlb: !!result.hasGlb,
     fileCount: result.fileCount || 0,
-    zipBytes: zip.length,
+    zipBytes,
     downloadId,
     saved: true,
   };
